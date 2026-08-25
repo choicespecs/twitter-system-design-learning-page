@@ -1,0 +1,134 @@
+---
+import AppShell from "../layouts/AppShell.astro";
+---
+
+<AppShell title="Requirements" description="Functional requirements, non-functional requirements, and data flow for designing Twitter.">
+  <header class="intro">
+    <p class="eyebrow">Before the diagrams</p>
+    <h1>Requirements & Data Flow</h1>
+    <p>
+      What the system has to do, what it has to be, and the sequence of
+      steps that connects the two — written down once so every subsystem
+      in this guide can be judged against the same bar.
+    </p>
+  </header>
+
+  <div class="prose">
+    <h2>Functional Requirements</h2>
+
+    <h3>Core Requirements</h3>
+    <ul>
+      <li>Users can post a tweet, which becomes visible to their followers.</li>
+      <li>Users can view a home timeline composed of tweets from the people they follow.</li>
+      <li>Users can follow and unfollow other users.</li>
+    </ul>
+
+    <h3>Below the line (out of scope)</h3>
+    <ul>
+      <li>Direct messages — a different read/write and encryption model entirely.</li>
+      <li>Ads & monetization — an orthogonal ranking and billing system.</li>
+      <li>Spaces / live media — real-time streaming, not a feed problem.</li>
+      <li>Payments, video transcoding, multi-region writes — worth naming as real, but follow-ups, not a first pass.</li>
+    </ul>
+
+    <h2>Non-Functional Requirements</h2>
+    <p>
+      Before locking in non-functional requirements, it's worth sizing the
+      system out loud, because scale is what decides the fan-out and
+      timeline architecture here. Say there are <strong>500 million
+      monthly active users</strong> and <strong>200 million daily active
+      users</strong>, posting <strong>500 million tweets a day</strong> —
+      roughly 6,000 writes/sec on average. Reads dwarf that: with a
+      read:write ratio of several orders of magnitude, home-timeline
+      requests run into the hundreds of thousands per second at peak. That
+      asymmetry — writes are rare, reads are relentless — is what justifies
+      precomputing and caching timelines before anything else does.
+    </p>
+
+    <h3>Core Requirements</h3>
+    <ul>
+      <li>Highly available — a slightly stale timeline is fine; a feed that's down is not.</li>
+      <li>Low-latency timeline reads (sub-second), since this is the endpoint users hit dozens of times a day.</li>
+      <li>Eventually consistent fan-out — a few seconds' delay before a tweet reaches every follower's feed is acceptable.</li>
+      <li>Durable tweet storage — a posted tweet must never be lost once accepted.</li>
+      <li>Scalable to a highly skewed follower distribution (the celebrity-account fan-out problem).</li>
+    </ul>
+
+    <h3>Below the line (out of scope)</h3>
+    <ul>
+      <li>Strict read-after-write consistency across every follower's feed instantly.</li>
+      <li>Exactly-once fan-out delivery guarantees beyond idempotent retries.</li>
+      <li>Multi-region active-active writes.</li>
+    </ul>
+
+    <h2>Data Flow</h2>
+    <ol>
+      <li>A user composes and submits a tweet.</li>
+      <li>The tweet is ingested, validated, and durably stored.</li>
+      <li>The tweet is fanned out — pushed to followers' precomputed timelines, or left for on-demand pull if the author has an unusually large follower count.</li>
+      <li>A follower requests their home timeline; the system serves the precomputed feed or merges it with pulled content.</li>
+      <li>Follow/unfollow actions update the follow graph, changing future fan-out targets.</li>
+    </ol>
+  </div>
+</AppShell>
+
+<style>
+  .intro {
+    margin-bottom: var(--space-7);
+    max-width: 680px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-accent-mint);
+    text-shadow: 0 0 8px var(--glow-mint);
+    margin-bottom: var(--space-2);
+  }
+
+  .intro h1 {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .intro p:not(.eyebrow) {
+    color: var(--color-text-muted);
+  }
+
+  .prose ol {
+    list-style: none;
+    counter-reset: step;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .prose ol li {
+    counter-increment: step;
+    position: relative;
+    padding-left: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .prose ol li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--color-accent-mint);
+    color: var(--color-bg);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>

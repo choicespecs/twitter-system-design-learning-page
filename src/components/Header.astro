@@ -2,6 +2,8 @@
 import { withBase } from "../lib/url";
 
 const currentPath = Astro.url.pathname.replace(/\/$/, "");
+const requirementsHref = withBase("/requirements");
+const requirementsActive = currentPath === requirementsHref;
 const faqHref = withBase("/faq");
 const faqActive = currentPath === faqHref;
 ---
@@ -12,6 +14,9 @@ const faqActive = currentPath === faqHref;
     <span class="brand-text">TWITTER SYSTEM DESIGN</span>
   </a>
   <nav class="nav">
+    <a href={requirementsHref} class="nav-link" aria-current={requirementsActive ? "page" : undefined} data-active={requirementsActive ? "true" : "false"}>
+      Requirements
+    </a>
     <a href={faqHref} class="nav-link" aria-current={faqActive ? "page" : undefined} data-active={faqActive ? "true" : "false"}>
       Interview Prep
     </a>
@@ -41,6 +46,12 @@ const faqActive = currentPath === faqHref;
     font-size: var(--text-sm);
     letter-spacing: 0.04em;
     color: var(--color-text);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
   }
 
   .brand-mark {
