@@ -1,4 +1,5 @@
 ---
+navLabel: "Search & Trending"
 title: Search & Trending
 teaser: How do you make hundreds of millions of tweets searchable, and surface what's trending right now?
 category: scaling

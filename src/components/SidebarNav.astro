@@ -6,6 +6,11 @@ import { withBase } from "../lib/url";
 const subsystems = await getCollection("subsystems");
 const currentPath = Astro.url.pathname.replace(/\/$/, "");
 
+const guideLinks = [
+  { href: withBase("/requirements"), label: "Requirements" },
+  { href: withBase("/faq"), label: "Interview Prep" },
+];
+
 const grouped = (Object.keys(CATEGORY_META) as Category[]).map((category) => ({
   category,
   meta: CATEGORY_META[category],
@@ -15,7 +20,32 @@ const grouped = (Object.keys(CATEGORY_META) as Category[]).map((category) => ({
 }));
 ---
 
-<nav class="sidebar" aria-label="Subsystems">
+<nav class="sidebar" aria-label="Guide">
+  <div class="group">
+    <p class="group-label guide-label">Guide</p>
+    <ul>
+      {
+        guideLinks.map((item) => {
+          const active = currentPath === item.href;
+          return (
+            <li>
+              <a
+                href={item.href}
+                class="link"
+                aria-current={active ? "page" : undefined}
+                style={active ? `--dot-color: var(--color-accent-mint); --dot-glow: var(--glow-mint);` : `--dot-color: var(--color-accent-mint);`}
+                data-active={active ? "true" : "false"}
+              >
+                <span class="dot" />
+                {item.label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+
   {
     grouped.map(({ category, meta, items }) =>
       items.length > 0 ? (
@@ -37,7 +67,7 @@ const grouped = (Object.keys(CATEGORY_META) as Category[]).map((category) => ({
                     data-active={active ? "true" : "false"}
                   >
                     <span class="dot" />
-                    {item.data.title}
+                    {item.data.navLabel ?? item.data.title}
                   </a>
                 </li>
               );
@@ -65,6 +95,10 @@ const grouped = (Object.keys(CATEGORY_META) as Category[]).map((category) => ({
     letter-spacing: 0.06em;
     text-transform: uppercase;
     margin-bottom: var(--space-3);
+  }
+
+  .guide-label {
+    color: var(--color-accent-mint);
   }
 
   ul {

@@ -1,4 +1,5 @@
 ---
+navLabel: "Rate Limiting"
 title: Rate Limiting
 teaser: How do you stop one client from overwhelming the API without hurting everyone else's experience?
 category: auxiliary

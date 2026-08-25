@@ -1,11 +1,5 @@
 ---
 import { withBase } from "../lib/url";
-
-const currentPath = Astro.url.pathname.replace(/\/$/, "");
-const requirementsHref = withBase("/requirements");
-const requirementsActive = currentPath === requirementsHref;
-const faqHref = withBase("/faq");
-const faqActive = currentPath === faqHref;
 ---
 
 <header class="header">
@@ -13,14 +7,6 @@ const faqActive = currentPath === faqHref;
     <span class="brand-mark">⌁</span>
     <span class="brand-text">TWITTER SYSTEM DESIGN</span>
   </a>
-  <nav class="nav">
-    <a href={requirementsHref} class="nav-link" aria-current={requirementsActive ? "page" : undefined} data-active={requirementsActive ? "true" : "false"}>
-      Requirements
-    </a>
-    <a href={faqHref} class="nav-link" aria-current={faqActive ? "page" : undefined} data-active={faqActive ? "true" : "false"}>
-      Interview Prep
-    </a>
-  </nav>
 </header>
 
 <style>
@@ -48,36 +34,9 @@ const faqActive = currentPath === faqHref;
     color: var(--color-text);
   }
 
-  .nav {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
   .brand-mark {
     color: var(--color-accent-mint);
     font-size: var(--text-lg);
     text-shadow: 0 0 8px var(--glow-mint);
-  }
-
-  .nav-link {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--color-border);
-    transition: color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
-  }
-
-  .nav-link:hover {
-    color: var(--color-text);
-    border-color: var(--color-accent-mint);
-  }
-
-  .nav-link[data-active="true"] {
-    color: var(--color-text);
-    border-color: var(--color-accent-mint);
-    box-shadow: 0 0 10px var(--glow-mint);
   }
 </style>

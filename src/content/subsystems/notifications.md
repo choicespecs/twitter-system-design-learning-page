@@ -1,4 +1,5 @@
 ---
+navLabel: "Notifications"
 title: Notifications
 teaser: How do likes, replies, and follows turn into a real-time notification without spamming the user?
 category: auxiliary

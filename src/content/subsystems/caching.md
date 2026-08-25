@@ -1,4 +1,5 @@
 ---
+navLabel: "Caching"
 title: Caching Layer
 teaser: Twitter is read-heavy by orders of magnitude — how does caching keep the database from falling over?
 category: scaling

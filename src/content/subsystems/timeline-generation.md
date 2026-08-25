@@ -1,4 +1,5 @@
 ---
+navLabel: "Timeline Generation"
 title: Timeline Generation
 teaser: How does a user's home timeline get built — pull, push, or a hybrid of both?
 category: data-flow

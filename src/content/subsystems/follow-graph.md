@@ -1,4 +1,5 @@
 ---
+navLabel: "Follow Graph"
 title: Follow Graph
 teaser: How are follow relationships stored so both "who do I follow" and "who follows me" are fast?
 category: data-flow
