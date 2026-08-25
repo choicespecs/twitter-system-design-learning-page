@@ -1,5 +1,6 @@
 ---
 import AppShell from "../layouts/AppShell.astro";
+import { withBase } from "../lib/url";
 ---
 
 <AppShell title="Requirements" description="Functional requirements, non-functional requirements, and data flow for designing Twitter.">
@@ -69,6 +70,53 @@ import AppShell from "../layouts/AppShell.astro";
       <li>A follower requests their home timeline; the system serves the precomputed feed or merges it with pulled content.</li>
       <li>Follow/unfollow actions update the follow graph, changing future fan-out targets.</li>
     </ol>
+
+    <h2>High-Level Design</h2>
+    <p>
+      With requirements set, sketch the minimal set of components that
+      satisfy them, wired directly to the endpoints above — not a generic
+      "backend" box.
+    </p>
+    <pre><code>Client ──▶ Load Balancer
+              │
+              ├──▶ Tweet Service ──▶ Tweet DB
+              │         │
+              │         ▼
+              │   Fan-out Queue ──▶ Fan-out Worker ──▶ Timeline Cache (per follower)
+              │
+              ├──▶ Follow Service ──▶ Follow Graph DB
+              │
+              └──▶ Timeline Service ──▶ Timeline Cache ──▶ Tweet DB (hydrate content)</code></pre>
+
+    <h3>1. Posting a Tweet — <code>POST /api/tweets</code></h3>
+    <p>
+      Client → Load Balancer → Tweet Service, which validates the tweet
+      and durably writes it to the Tweet DB, then returns immediately —
+      fan-out happens off the request path. It publishes the new tweet
+      onto a Fan-out Queue; a Fan-out Worker consumes it, looks up the
+      author's followers via the Follow Service, and pushes the tweet's
+      ID into each follower's precomputed entry in the Timeline Cache.{" "}
+      <a href={withBase("/subsystems/tweet-ingestion")} class="jump">Tweet Ingestion →</a>{" "}
+      <a href={withBase("/subsystems/timeline-generation")} class="jump">Timeline Generation →</a>
+    </p>
+
+    <h3>2. Viewing a Home Timeline — <code>GET /api/timeline</code></h3>
+    <p>
+      Client → Load Balancer → Timeline Service, which reads the
+      requesting user's precomputed list of tweet IDs from the Timeline
+      Cache, hydrates the actual tweet content from the Tweet DB, and
+      returns the assembled feed.{" "}
+      <a href={withBase("/subsystems/timeline-generation")} class="jump">Timeline Generation →</a>
+    </p>
+
+    <h3>3. Following a User — <code>POST /api/users/{"{"}id{"}"}/follow</code></h3>
+    <p>
+      Client → Load Balancer → Follow Service, which writes a new edge
+      into the Follow Graph DB. This doesn't affect any tweets already
+      posted, but changes which timelines that account's future tweets
+      fan out to.{" "}
+      <a href={withBase("/subsystems/follow-graph")} class="jump">Follow Graph →</a>
+    </p>
   </div>
 </AppShell>
 
@@ -130,5 +178,15 @@ import AppShell from "../layouts/AppShell.astro";
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .prose .jump {
+    color: var(--color-accent-mint);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  .prose .jump:hover {
+    text-decoration: underline;
   }
 </style>
