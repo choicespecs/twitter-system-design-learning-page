@@ -1,6 +1,8 @@
 ---
 import AppShell from "../layouts/AppShell.astro";
+import OverviewDiagram from "../components/OverviewDiagram";
 import { withBase } from "../lib/url";
+import overviewDiagram from "../data/diagrams/high-level-design.json";
 ---
 
 <AppShell title="Requirements" description="Functional requirements, non-functional requirements, and data flow for designing Twitter.">
@@ -77,16 +79,7 @@ import { withBase } from "../lib/url";
       satisfy them, wired directly to the endpoints above — not a generic
       "backend" box.
     </p>
-    <pre><code>Client ──▶ Load Balancer
-              │
-              ├──▶ Tweet Service ──▶ Tweet DB
-              │         │
-              │         ▼
-              │   Fan-out Queue ──▶ Fan-out Worker ──▶ Timeline Cache (per follower)
-              │
-              ├──▶ Follow Service ──▶ Follow Graph DB
-              │
-              └──▶ Timeline Service ──▶ Timeline Cache ──▶ Tweet DB (hydrate content)</code></pre>
+    <OverviewDiagram client:visible config={overviewDiagram} accent="var(--color-accent-mint)" accentGlow="var(--glow-mint)" />
 
     <h3>1. Posting a Tweet — <code>POST /api/tweets</code></h3>
     <p>

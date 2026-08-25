@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    { "id": "client", "label": "Client", "x": 90, "y": 210, "description": "Posts tweets, follows users, and requests the home timeline." },
+    { "id": "lb", "label": "Load Balancer", "x": 330, "y": 210, "description": "Routes each request to the right stateless service behind it." },
+    { "id": "tweetsvc", "label": "Tweet Service", "x": 570, "y": 60, "description": "Validates and durably writes a new tweet, then returns immediately — fan-out happens off the request path." },
+    { "id": "tweetdb", "label": "Tweet DB", "x": 810, "y": 60, "description": "Durable store of every tweet ever posted, keyed by tweet ID." },
+    { "id": "fanoutq", "label": "Fan-out Queue", "x": 570, "y": 160, "description": "Decouples 'a tweet was posted' from 'every follower's timeline is updated' — the write path never blocks on fan-out." },
+    { "id": "fanoutworker", "label": "Fan-out Worker", "x": 810, "y": 160, "description": "Looks up the author's followers and pushes the new tweet's ID into each of their precomputed timelines." },
+    { "id": "timelinecache", "label": "Timeline Cache", "x": 1050, "y": 160, "description": "Per-user precomputed list of tweet IDs, ready to be read without a fan-in query at request time." },
+    { "id": "followsvc", "label": "Follow Service", "x": 570, "y": 260, "description": "Writes and reads edges in the follow graph." },
+    { "id": "followdb", "label": "Follow Graph DB", "x": 810, "y": 260, "description": "Stores who follows whom — the graph the fan-out worker queries to find delivery targets." },
+    { "id": "timelinesvc", "label": "Timeline Service", "x": 570, "y": 360, "description": "Reads a user's precomputed timeline and hydrates the actual tweet content before returning it." }
+  ],
+  "edges": [
+    { "from": "client", "to": "lb" },
+    { "from": "lb", "to": "tweetsvc" },
+    { "from": "tweetsvc", "to": "tweetdb" },
+    { "from": "tweetsvc", "to": "fanoutq" },
+    { "from": "fanoutq", "to": "fanoutworker" },
+    { "from": "fanoutworker", "to": "timelinecache" },
+    { "from": "lb", "to": "followsvc" },
+    { "from": "followsvc", "to": "followdb" },
+    { "from": "lb", "to": "timelinesvc" },
+    { "from": "timelinesvc", "to": "timelinecache" },
+    { "from": "timelinesvc", "to": "tweetdb" }
+  ]
+}
